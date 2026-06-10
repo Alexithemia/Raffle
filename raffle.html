@@ -99,14 +99,6 @@ function addRow(name = "", tickets = 1, wins = 0) {
     `;
 
     container.appendChild(row);
-
-    row.querySelector(".wins-input")
-        .addEventListener("input", () => updateRemaining(row));
-
-    row.querySelector(".ticket-input")
-        .addEventListener("input", () => updateRemaining(row));
-
-    updateRemaining(row);
 }
 
 function removeRow(button) {
