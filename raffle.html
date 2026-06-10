@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ticket Raffle Picker</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    .header-row,
+    .entry-row {
+        display: grid;
+        grid-template-columns: 80px 1fr 100px 120px;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .header-row {
+        font-weight: bold;
+        border-bottom: 2px solid #ccc;
+        padding-bottom: 5px;
+    }
+
+    input {
+        padding: 8px;
+        box-sizing: border-box;
+    }
+
+    .controls {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+    button {
+        padding: 10px 15px;
+        cursor: pointer;
+    }
+
+    #winner {
+        margin-top: 30px;
+        text-align: center;
+        font-size: 2rem;
+        font-weight: bold;
+        color: green;
+    }
+
+    #stats {
+        margin-top: 15px;
+        text-align: center;
+        color: #555;
+    }
+</style>
+</head>
+<body>
+
+<h1>Ticket Raffle Picker</h1>
+
+<div class="header-row">
+    <div>Wins</div>
+    <div>Name</div>
+    <div>Tickets</div>
+    <div></div>
+</div>
+
+<div id="entries"></div>
+
+<div class="controls">
+    <button onclick="addRow()">Add Entry</button>
+    <button onclick="pickWinner()">Pick Winner</button>
+</div>
+
+<div id="winner"></div>
+<div id="stats"></div>
+
+<script>
+function addRow(name = "", tickets = 1, wins = 0) {
+    const container = document.getElementById("entries");
+
+    const row = document.createElement("div");
+    row.className = "entry-row";
+
+    row.innerHTML = `
+        <input class="wins-input" type="number" min="0" value="${wins}">
+        <input class="name-input" type="text" placeholder="Name" value="${name}">
+        <input class="ticket-input" type="number" min="1" value="${tickets}">
+        <button onclick="removeRow(this)">Remove</button>
+    `;
+
+    container.appendChild(row);
+
+    row.querySelector(".wins-input")
+        .addEventListener("input", () => updateRemaining(row));
+
+    row.querySelector(".ticket-input")
+        .addEventListener("input", () => updateRemaining(row));
+
+    updateRemaining(row);
+}
+
+function removeRow(button) {
+    button.parentElement.remove();
+}
+
+function pickWinner() {
+    const rows = document.querySelectorAll(".entry-row");
+
+    const entries = [];
+    let totalTickets = 0;
+
+    rows.forEach(row => {
+        const name = row.querySelector(".name-input").value.trim();
+
+        const tickets = parseInt(
+            row.querySelector(".ticket-input").value || 0,
+            10
+        );
+
+        const wins = parseInt(
+            row.querySelector(".wins-input").value || 0,
+            10
+        );
+
+        const remainingTickets = Math.max(0, tickets - wins);
+
+        if (name && remainingTickets > 0) {
+            entries.push({
+                name,
+                tickets,
+                wins,
+                remainingTickets,
+                row
+            });
+
+            totalTickets += remainingTickets;
+        }
+    });
+
+    if (totalTickets === 0) {
+        alert("No remaining tickets are available.");
+        return;
+    }
+
+    const winningTicket =
+        Math.floor(Math.random() * totalTickets) + 1;
+
+    let runningTotal = 0;
+    let winner = null;
+
+    for (const entry of entries) {
+        runningTotal += entry.remainingTickets;
+
+        if (winningTicket <= runningTotal) {
+            winner = entry;
+            break;
+        }
+    }
+
+    if (!winner) {
+        return;
+    }
+
+    const winsInput =
+        winner.row.querySelector(".wins-input");
+
+    winsInput.value = winner.wins + 1;
+
+    document.getElementById("winner").textContent =
+        `🎉 Winner: ${winner.name} 🎉`;
+
+    document.getElementById("stats").textContent =
+        `Winning Ticket: ${winningTicket} of ${totalTickets}`;
+}
+
+addRow();
+</script>
+
+</body>
+</html>
